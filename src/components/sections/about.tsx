@@ -14,7 +14,7 @@ import { Award, BookOpen, GraduationCap, Mic2, ShieldCheck } from "lucide-react"
 
 const AboutSection = () => {
   return (
-    <SectionWrapper id="about" className="py-24 px-4 sm:px-6">
+    <SectionWrapper id="about" className="py-20 sm:py-24 px-4 sm:px-6 scroll-mt-16">
       <div className="mx-auto max-w-6xl space-y-20 pointer-events-auto">
         {/* About + Education */}
         <div className="space-y-10">

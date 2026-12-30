@@ -34,7 +34,7 @@ const ContactSection = () => {
   return (
     <SectionWrapper
       id="contact"
-      className="min-h-[90vh] max-w-7xl mx-auto py-24 px-4 sm:px-6 flex flex-col justify-center"
+      className="min-h-[90vh] max-w-7xl mx-auto py-20 sm:py-24 px-4 sm:px-6 flex flex-col justify-center scroll-mt-16"
     >
       <SectionHeader
         id="contact"
@@ -45,7 +45,7 @@ const ContactSection = () => {
           </>
         }
         desc="Open to research collaborations, applied AI engineering roles, and software verification projects."
-        className="relative z-20 mb-14"
+        className="static mb-12"
       />
 
       {/* Leaves right half unobstructed for the rotating 3D keyboard */}

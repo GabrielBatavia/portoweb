@@ -22,7 +22,7 @@ import { useAssistant } from "../assistant/assistant-provider";
 
 const ProjectsSection = () => {
   return (
-    <SectionWrapper id="work" className="max-w-7xl mx-auto py-24 px-4 sm:px-6">
+    <SectionWrapper id="work" className="max-w-7xl mx-auto py-20 sm:py-24 px-4 sm:px-6 scroll-mt-16">
       <SectionHeader
         id="work"
         title="Selected Work"

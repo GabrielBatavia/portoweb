@@ -256,6 +256,11 @@ export default function AssistantDrawer() {
                         {m.streaming && (
                           <span className="ml-1 inline-block h-3 w-1.5 bg-primary align-middle motion-safe:animate-pulse" />
                         )}
+                        {m.stopped && m.text && !m.text.startsWith("Response stopped.") && (
+                          <span className="mt-1.5 block text-[10px] font-medium text-muted-foreground">
+                            Response stopped.
+                          </span>
+                        )}
                       </div>
                     </div>
                   ))
@@ -275,7 +280,7 @@ export default function AssistantDrawer() {
                   disabled={busy}
                   placeholder="Type a question for Gabriel AI..."
                   aria-label="Message Gabriel AI"
-                  className="flex-1 rounded-full border border-border bg-card px-4 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-full border border-border bg-card px-4 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                 />
                 {busy ? (
                   <button

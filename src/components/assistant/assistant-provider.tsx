@@ -24,6 +24,7 @@ export type ChatMessage = {
   role: "user" | "assistant";
   text: string;
   streaming?: boolean;
+  stopped?: boolean;
   isError?: boolean;
 };
 
@@ -104,6 +105,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
   const abortRef = useRef<AbortController | null>(null);
   const busyRef = useRef(false);
   const counterRef = useRef(0);
+  const runIdRef = useRef(0);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -172,13 +174,15 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         { id: assistantId, role: "assistant", text: "", streaming: true },
       ]);
 
+      const runId = runIdRef.current + 1;
+      runIdRef.current = runId;
       const controller = new AbortController();
       abortRef.current = controller;
       let answer = "";
       let receivedToken = false;
 
       const thinkingTimer = window.setTimeout(() => {
-        if (busyRef.current && !receivedToken) {
+        if (runIdRef.current === runId && busyRef.current && !receivedToken) {
           setExpression("thinking");
         }
       }, 180);
@@ -189,6 +193,10 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
           history: historyRef.current.slice(-8),
           signal: controller.signal,
         })) {
+          if (runIdRef.current !== runId || controller.signal.aborted) {
+            throw new DOMException("Aborted", "AbortError");
+          }
+
           if (event.event === "status") {
             const payload = event.data as { state?: string; mode?: string };
             setExpression(payload.state === "thinking" ? "thinking" : "listening");
@@ -224,6 +232,10 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
           }
         }
 
+        if (runIdRef.current !== runId || controller.signal.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
         if (!answer.trim()) throw new Error(SAFE_FALLBACK);
 
         setMessages((prev) =>
@@ -238,7 +250,11 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         ].slice(-8);
         setExpression("idle");
       } catch (err) {
-        const isAbort = err instanceof DOMException && err.name === "AbortError";
+        if (runIdRef.current !== runId) return;
+        const isAbort =
+          controller.signal.aborted ||
+          (err instanceof DOMException && err.name === "AbortError") ||
+          (err instanceof Error && err.name === "AbortError");
         const errMsg =
           err instanceof Error && err.message ? err.message : SAFE_FALLBACK;
         setMessages((prev) =>
@@ -247,9 +263,11 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
               ? {
                   ...m,
                   text: isAbort
-                    ? "Response stopped. Ask me something else when you're ready."
+                    ? answer.trim() ||
+                      "Response stopped. Ask me something else when you're ready."
                     : errMsg,
                   streaming: false,
+                  stopped: isAbort,
                   isError: !isAbort,
                 }
               : m
@@ -258,9 +276,13 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         setExpression(isAbort ? "idle" : "error");
       } finally {
         window.clearTimeout(thinkingTimer);
-        abortRef.current = null;
-        busyRef.current = false;
-        setBusy(false);
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+        }
+        if (runIdRef.current === runId) {
+          busyRef.current = false;
+          setBusy(false);
+        }
       }
     },
     [client]
@@ -271,7 +293,11 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const reset = useCallback(() => {
+    runIdRef.current += 1;
     abortRef.current?.abort();
+    abortRef.current = null;
+    busyRef.current = false;
+    setBusy(false);
     historyRef.current = [];
     setMessages([]);
     setExpression("idle");

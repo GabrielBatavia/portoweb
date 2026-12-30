@@ -141,7 +141,7 @@ const AskSection = () => {
         : "bg-emerald-400";
 
   return (
-    <SectionWrapper id="ask" className="relative max-w-7xl mx-auto py-24 px-4 sm:px-6">
+    <SectionWrapper id="ask" className="relative max-w-7xl mx-auto py-20 sm:py-24 px-4 sm:px-6 scroll-mt-16">
       <div ref={sectionRef}>
         <SectionHeader
           id="ask"
@@ -386,9 +386,9 @@ const AskSection = () => {
                 </div>
               </CardHeader>
 
-              <CardContent className="flex-1 flex flex-col p-0 min-h-[360px]">
+              <CardContent className="flex-1 flex flex-col p-0 min-h-[280px] sm:min-h-[360px]">
                 <ScrollArea
-                  className="flex-1 max-h-[360px] px-5 py-4"
+                  className="flex-1 max-h-[360px] px-4 sm:px-5 py-4"
                   data-lenis-prevent
                 >
                   {messages.length === 0 ? (
@@ -442,6 +442,11 @@ const AskSection = () => {
                             {m.streaming && (
                               <span className="ml-1 inline-block h-3.5 w-1.5 bg-primary align-middle motion-safe:animate-pulse" />
                             )}
+                            {m.stopped && m.text && !m.text.startsWith("Response stopped.") && (
+                              <span className="mt-1.5 block text-[11px] font-medium text-muted-foreground">
+                                Response stopped.
+                              </span>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -483,7 +488,7 @@ const AskSection = () => {
                       placeholder="Ask about NFU research, Petrokimia, LetConnect, or projects..."
                       aria-label="Ask Gabriel's AI assistant"
                       className={cn(
-                        "flex-1 rounded-full border border-border bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground",
+                        "min-w-0 flex-1 rounded-full border border-border bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground",
                         "focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60"
                       )}
                     />
@@ -492,10 +497,12 @@ const AskSection = () => {
                         type="button"
                         variant="outline"
                         onClick={stop}
-                        className="gap-1.5 rounded-full border-primary/50 bg-primary/15 px-4 text-primary hover:bg-primary/25 shrink-0"
+                        aria-label="Stop response"
+                        className="gap-1.5 rounded-full border-primary/50 bg-primary/15 px-3.5 sm:px-4 text-primary hover:bg-primary/25 shrink-0"
                       >
                         <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-                        <span>Stop response</span>
+                        <span className="hidden sm:inline">Stop response</span>
+                        <span className="sm:hidden">Stop</span>
                       </Button>
                     ) : (
                       <Button

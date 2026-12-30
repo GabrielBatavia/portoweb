@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
@@ -19,17 +19,27 @@ interface HeaderProps {
 
 const Header = ({ githubStars }: HeaderProps) => {
   const [isActive, setIsActive] = useState<boolean>(false);
+  const [scrolled, setScrolled] = useState<boolean>(false);
   const { scrollToAsk } = useAssistant();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <motion.header
       className={cn(
         styles.header,
-        "transition-colors duration-300 ease-in z-[1000] border-b border-border/35 bg-background/65"
+        "fixed inset-x-0 top-0 z-[1000] border-b transition-[background-color,border-color,box-shadow] duration-200 ease-out",
+        isActive
+          ? "border-border/80 bg-background/95 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.75)]"
+          : scrolled
+            ? "border-border/75 bg-background/90 shadow-[0_8px_28px_-14px_rgba(0,0,0,0.65)]"
+            : "border-border/35 bg-background/75"
       )}
-      style={{
-        background: isActive ? "hsl(var(--background) / 0.94)" : undefined,
-      }}
       initial={{ y: -24, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45 }}
@@ -50,7 +60,7 @@ const Header = ({ githubStars }: HeaderProps) => {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5"
+          className="hidden lg:flex items-center gap-5"
         >
           {links.map((item) => (
             <Link
@@ -82,7 +92,7 @@ const Header = ({ githubStars }: HeaderProps) => {
             type="button"
             onClick={() => scrollToAsk()}
             aria-label="Ask Gabriel AI"
-            className="inline-flex md:hidden items-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary"
+            className="inline-flex lg:hidden items-center gap-1 rounded-full border border-primary/45 bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary"
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             <span>AI</span>

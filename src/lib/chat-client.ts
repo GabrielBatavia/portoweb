@@ -98,24 +98,41 @@ export class ChatClient {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
+    let completed = false;
 
-    while (true) {
-      const { value, done } = await reader.read();
-      buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
-      const frames = buffer.split(/\r?\n\r?\n/);
-      buffer = frames.pop() ?? "";
+    try {
+      while (true) {
+        if (signal?.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+        const { value, done } = await reader.read();
+        if (signal?.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+        buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+        const frames = buffer.split(/\r?\n\r?\n/);
+        buffer = frames.pop() ?? "";
 
-      for (const frame of frames) {
-        const parsed = parseEventFrame(frame);
-        if (parsed) yield parsed;
+        for (const frame of frames) {
+          const parsed = parseEventFrame(frame);
+          if (parsed) yield parsed;
+        }
+
+        if (done) {
+          completed = true;
+          break;
+        }
       }
 
-      if (done) break;
-    }
-
-    if (buffer.trim()) {
-      const parsed = parseEventFrame(buffer);
-      if (parsed) yield parsed;
+      if (buffer.trim() && !signal?.aborted) {
+        const parsed = parseEventFrame(buffer);
+        if (parsed) yield parsed;
+      }
+    } finally {
+      if (!completed || signal?.aborted) {
+        await reader.cancel().catch(() => {});
+      }
+      reader.releaseLock();
     }
   }
 }

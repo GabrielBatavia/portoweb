@@ -63,7 +63,7 @@ const SkillsSection = () => {
     <SectionWrapper
       id="skills"
       className={cn(
-        "relative w-full py-20 px-4 sm:px-6",
+        "relative w-full py-20 px-4 sm:px-6 scroll-mt-16",
         showFallbackGrid
           ? "min-h-screen flex flex-col justify-center"
           : "min-h-[118vh] flex flex-col justify-between pointer-events-none"

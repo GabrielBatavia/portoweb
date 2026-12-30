@@ -1,10 +1,14 @@
 .header {
-  z-index: 9;
+  z-index: 1000;
   position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
   box-sizing: border-box;
   padding: 12px 18px;
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
 
   .background {
     background-color: hsl(24 8% 6%);

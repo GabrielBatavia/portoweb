@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const ExperienceSection = () => {
   return (
-    <SectionWrapper id="experience" className="py-24 px-4 sm:px-6">
+    <SectionWrapper id="experience" className="py-20 sm:py-24 px-4 sm:px-6 scroll-mt-16">
       <div className="w-full max-w-4xl mx-auto">
         <SectionHeader
           id="experience"
