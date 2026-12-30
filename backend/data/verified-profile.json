@@ -1,140 +1,182 @@
 {
   "identity": {
     "name": "Gabriel Batavia Xaverius",
-    "headline": "Informatics Engineering Student | AI, Computer Vision, and Applied Machine Learning",
+    "headline": "Applied AI · Computer Vision · Software Development",
     "email": "gabrielbatavia7@gmail.com",
-    "phone": "0851-5767-7512",
-    "location": "Malang, Indonesia",
-    "summary": "Undergraduate Informatics Engineering student at State Polytechnic of Malang with strong interests in artificial intelligence, computer vision, large language models, and applied machine learning systems. Experienced in AI solutions through internships, national competitions, robotics projects, and collaborative research."
+    "location": "Taichung, Taiwan",
+    "linkedin": "https://www.linkedin.com/in/gabriel-batavia-xaverius/",
+    "github": "https://github.com/GabrielBatavia",
+    "summary": "Informatics engineering undergraduate at State Polytechnic of Malang and International Research Intern (FTIP/TEEP) at National Formosa University, Taiwan. Evaluates how visual inspection models respond to image condition shifts and builds LLM applications for mobile and web."
   },
-  "education": {
-    "institution": "State Polytechnic of Malang",
-    "program": "Informatics Engineering",
-    "period": "August 2023 - Present",
-    "gpa": "3.71 / 4.00"
-  },
+  "education": [
+    {
+      "institution": "State Polytechnic of Malang, Indonesia",
+      "program": "Informatics Engineering (Undergraduate)",
+      "period": "Aug 2023 - Aug 2027 (expected)",
+      "gpa": "3.71 / 4.00"
+    },
+    {
+      "institution": "National Formosa University, Taiwan",
+      "program": "International Research Internship (FTIP / TEEP)",
+      "period": "Sep 2026 - Jan 2027 (expected)",
+      "coursework": [
+        "Image Processing",
+        "Big Data Analysis",
+        "IoT and AI",
+        "Mandarin"
+      ]
+    }
+  ],
   "experience": [
     {
-      "role": "Computer Vision Engineer Intern",
-      "organization": "PT Petrokimia Gresik",
-      "period": "January 2026 - Present",
+      "role": "International Research Intern",
+      "organization": "National Formosa University, Taiwan · FTIP (TEEP)",
+      "period": "Sep 2026 - Present",
       "facts": [
-        "Contributed to an internal company web system that enhanced operational efficiency and streamlined processes for eight team members.",
-        "Collaborates with the research team to develop computer vision models for industrial and business requirements.",
-        "Contributed to the design, testing, and enhancement of AI-based solutions, resulting in three successful project implementations.",
-        "Supports system development by combining web technologies, AI models, and data-driven analysis."
+        "Runs anomaly-detection experiments under domain shift with Professor Meng Hua Li and contributes to an in-progress manuscript.",
+        "Selected through a Taiwanese government selection process for an international research internship."
       ]
     },
     {
-      "role": "AI Engineer",
-      "organization": "CV LetConnect Canada",
-      "period": "April 2025 - Present",
+      "role": "Computer Vision Engineer Intern",
+      "organization": "PT Petrokimia Gresik · Supply Chain Department",
+      "period": "Jan 2026 - Jun 2026",
       "facts": [
-        "Designed LLM architecture and inference pipelines for integration into mobile and web applications.",
-        "Supported deployment of AI-powered features for applications launched on the Apple App Store and Google Play Store.",
-        "Presented AI demos, product use cases, and technical concepts to clients and foundation partners.",
-        "Contributed to securing collaborations with three foundation partners through AI product demonstrations."
+        "Contributed to internal workflow applications and supported computer-vision training, annotation, and AI validation in the Supply Chain Department.",
+        "Used company-provided generative AI tools for software development and gained experience with AI-assisted code review in an operational context."
+      ]
+    },
+    {
+      "role": "AI Engineer (Part-time)",
+      "organization": "CV LetConnect Canada · Mental Health Technology",
+      "period": "Apr 2025 - Jun 2026",
+      "facts": [
+        "Designed LLM architectures and inference pipelines, supported mobile and web integrations including app store releases, and presented technical demos to clients and foundation partners.",
+        "Contributed to technical collaborations with three foundations."
       ]
     },
     {
       "role": "Head of Image Processing Division",
-      "organization": "Polinema Robotics | AROC_PL",
-      "period": "November 2024 - Present",
+      "organization": "Polinema Robotics · AROC_PL",
+      "period": "Nov 2024 - Nov 2026",
       "facts": [
-        "Leads a team of eight members in the Image Processing Division for humanoid robot development.",
-        "Develops real-time computer vision pipelines for robots competing in the Indonesian Humanoid Soccer Robot Contest.",
-        "Improved object detection and image processing accuracy by up to 70 percent through pipeline optimization.",
-        "Designed decision-making logic that improved robot performance and competition readiness.",
-        "Mentors members in computer vision, robotics software, and applied AI implementation."
+        "Led eight members working on real-time computer vision and decision-making systems for humanoid soccer robots and mentored teammates in applied AI and robotics software."
       ]
     }
   ],
   "projects": [
     {
+      "name": "Visual Defect Detection in Cast Parts",
+      "context": "Research · Domain Shift",
+      "github": "https://github.com/GabrielBatavia/industrial-visual-anomaly-domain-shift#project-overview",
+      "facts": [
+        "Evaluated how controlled digital brightness and contrast changes affect a Simplified PatchCore defect detector on cast-part imagery.",
+        "Under a fixed threshold, some digital shifts increased false alarms on the study dataset."
+      ]
+    },
+    {
       "name": "LLMForAutism",
-      "context": "Collaboration with Malang Autism Center",
+      "context": "Applied AI · Assistive Tech · Malang Autism Center",
       "facts": [
-        "Developed a specialized LLM-based system to support children with verbal autism.",
-        "The product is planned for official launch and intellectual property registration by Malang Autism Center."
+        "Helped develop an LLM-based assistive communication application with Malang Autism Center across 2024-2025.",
+        "Awarded 2nd Place in the Innovation Creation Category at KMIPN (2025)."
       ]
     },
     {
-      "name": "Sign Language Application",
-      "context": "Academic project",
+      "name": "QR-Based School Attendance System",
+      "context": "Full-Stack PWA · SMK MM",
       "facts": [
-        "Developed a sign language application to support communication for deaf users.",
-        "Built in collaboration with lecturers and community partners."
+        "Built a QR attendance progressive web app for SMK MM using Next.js, Supabase, and PostgreSQL with role-based access control, row-level security, audit logs, and reporting.",
+        "The July 2026 milestone documented 23 automated tests and a successful production build."
       ]
     },
     {
-      "name": "IoT System for Forest Fire Prevention",
-      "context": "Academic project",
+      "name": "Kopoin — Digital Cooperatives Expo",
+      "context": "Product Lead · MechaMinds",
       "facts": [
-        "Created an IoT monitoring system for early detection and prevention of peatland fires.",
-        "Integrated sensors and monitoring logic to identify potential fire risks."
+        "Led a three-person MechaMinds team and defined product strategy, requirements, and user journeys for a gamified cooperative platform.",
+        "Proposed a SIMKOPDES integration in July 2026."
+      ]
+    },
+    {
+      "name": "AI Education & Career Platform",
+      "context": "Applied AI · COMPFEST 16",
+      "facts": [
+        "Helped build an LLM-powered education and career preparation platform.",
+        "Earned 2nd Runner-Up and Audience Favourite at COMPFEST 16, Universitas Indonesia (2024)."
+      ]
+    },
+    {
+      "name": "IoT Peatland Fire Prevention System",
+      "context": "IoT & Monitoring · Electro Weeks",
+      "facts": [
+        "Integrated environmental sensors and monitoring logic for early detection of peatland fire risks.",
+        "Placed 2nd at the Electro Weeks National Competition (2025)."
+      ]
+    },
+    {
+      "name": "AROC Web",
+      "context": "Robotics Web · Polinema Robotics (AROC_PL)",
+      "github": "https://github.com/GabrielBatavia/aroc_web#kontribusi-gabriel-batavia-xaverius",
+      "facts": [
+        "Added a match documentation gallery to the homepage and interactive video on the team profile page."
+      ]
+    },
+    {
+      "name": "Industrial Sound Anomaly Detection (Exploratory Study)",
+      "context": "Exploratory Research",
+      "github": "https://github.com/GabrielBatavia/Industrial-Sound-Anomaly-Domain-Shift-",
+      "facts": [
+        "Exploratory research comparing methods for detecting unusual industrial machine sounds across recording conditions."
       ]
     }
   ],
   "awards": [
     {
-      "title": "Second Runner-Up",
-      "event": "AI Innovation Challenge, COMPFEST 16 - Universitas Indonesia",
-      "date": "October 2024",
-      "fact": "Developed an LLM-powered educational system helping Indonesian college students understand industry needs and career preparation."
+      "title": "2nd Place · Innovation Creation Category",
+      "event": "KMIPN (LLMForAutism with Malang Autism Center)",
+      "date": "2025"
     },
     {
-      "title": "Audience Favorite",
-      "event": "AI Innovation Challenge, COMPFEST 16 - Universitas Indonesia",
-      "date": "October 2024",
-      "fact": "Received audience recognition for an innovative AI-based education solution."
+      "title": "2nd Runner-Up & Audience Favourite",
+      "event": "COMPFEST 16, Universitas Indonesia (AI Educational & Career Platform)",
+      "date": "2024"
     },
     {
-      "title": "Second Place",
-      "event": "Electro Weeks National Competition - State Polytechnic of Malang",
-      "date": "October 2025",
-      "fact": "Built an IoT-based system to detect and prevent fire risks in peatland areas."
+      "title": "2nd Place · Electro Weeks National Competition",
+      "event": "IoT Peatland Fire Prevention System",
+      "date": "2025"
     },
     {
-      "title": "Best Innovation Award Winner",
-      "event": "Hackathon Compsphere - President University",
-      "date": "October 2025",
-      "fact": "Created an AI-powered game prototype for PT Kereta Api Indonesia."
-    },
-    {
-      "title": "Second Place, Innovation Creation Category",
-      "event": "KMIPN - Politeknik Negeri Padang",
-      "date": "October 2025",
-      "fact": "Built LLMForAutism with Malang Autism Center to support children with verbal autism."
+      "title": "Best Innovation",
+      "event": "Hackathon Compsphere",
+      "date": "2025"
     },
     {
       "title": "Finalist",
-      "event": "UI/UX Competition 2024 - YOters Indonesia",
-      "fact": "Selected as a finalist in a digital product design and user experience competition."
+      "event": "YOters UI/UX Competition",
+      "date": "2024"
     }
   ],
   "certifications": [
-    "Microsoft Certified: Azure AI Engineer Associate",
-    "Microsoft Azure AI-102 training",
-    "AWS re/Start 2025",
-    "TOEIC score 820"
+    "EPC Certified Internet of Things Expert (GS1 Taiwan, 22 Dec 2026)",
+    "Foundation Certificate in EPC Architecture Framework Specialist (GS1 Taiwan, 27 Oct 2026)",
+    "Microsoft Certified: Azure AI Engineer Associate (Microsoft)",
+    "AWS re/Start - Cloud Computing Training (Amazon Web Services, 2025)"
+  ],
+  "languages": [
+    "Indonesian (Native)",
+    "English (TOEIC 820)",
+    "Mandarin (Beginner)"
   ],
   "teaching": [
+    "National Webinar Speaker for AI for Mental Health Awareness Among Youth (with WCC Dian Mutiara Parahita)",
     "Workshop Assistant for an NVIDIA Workshop",
-    "National webinar speaker for AI for Mental Health Awareness Among Youth with WCC Dian Mutiara Parahita",
-    "Seminar speaker for AI for Productivity with Workshop & Riset Informatika",
-    "Mentor for Informatics students in technology, programming, UI/UX basics, and AI-related topics"
+    "Seminar Speaker & Technical Mentor at Workshop & Riset Informatika (AI productivity, programming, Figma, UI/UX)"
   ],
-  "organization": {
-    "role": "IT Staff",
-    "organization": "KSPM Polinema - Capital Market Study Group",
-    "facts": [
-      "Supported digital content creation and management.",
-      "Assisted with IT-related needs for organizational activities and digital communication."
-    ]
-  },
   "answering_rules": [
-    "Distinguish completed work from planned launches.",
-    "Do not infer unlisted technologies, metrics, links, or responsibilities.",
+    "Distinguish completed work from ongoing or exploratory work.",
+    "Do not infer unlisted technologies, metrics, links, launch schedules, or IP registration claims.",
     "When information is absent, say it is not available in the verified profile and suggest contacting Gabriel."
   ]
 }

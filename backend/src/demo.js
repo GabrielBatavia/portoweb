@@ -1,22 +1,36 @@
 const DEMO_ANSWERS = {
+  location:
+    "I am currently based in Taichung, Taiwan, where I serve as an International Research Intern (FTIP/TEEP) at National Formosa University (Sep 2026 - Present) while completing my Informatics Engineering undergraduate degree at State Polytechnic of Malang (Aug 2023 - Aug 2027 expected, GPA 3.71/4.00).",
+  combinedHistory:
+    "I am currently based in Taichung, Taiwan as an International Research Intern at National Formosa University (Sep 2026 - Present). Previously, I interned at PT Petrokimia Gresik (Jan 2026 - Jun 2026, Supply Chain CV workflows) and worked part-time at CV LetConnect Canada (Apr 2025 - Jun 2026, LLM architectures and app integrations).",
+  petrokimia:
+    "From Jan 2026 to Jun 2026, I worked as a Computer Vision Engineer Intern in the Supply Chain Department at PT Petrokimia Gresik. I contributed to internal workflow applications (Laravel, PostgreSQL) and supported computer-vision training, data annotation, AI validation, and AI-assisted code review.",
+  letconnect:
+    "From Apr 2025 to Jun 2026, I worked part-time as an AI Engineer at CV LetConnect Canada (Mental Health Technology). I designed LLM architectures and inference pipelines, supported mobile and web integrations including app store releases, and presented technical demos that contributed to collaborations with three foundations.",
   vision:
-    "My strongest computer vision experience comes from PT Petrokimia Gresik and AROC_PL. At AROC_PL, I lead eight members developing real-time vision for humanoid robot soccer, and pipeline optimization improved object detection and image processing accuracy by up to 70%. At Petrokimia, I collaborate with researchers on industrial computer vision requirements.",
+    "My computer vision work spans research and leadership: at National Formosa University (Sep 2026 - Present), I run Simplified PatchCore anomaly-detection experiments under controlled brightness and contrast shifts; at PT Petrokimia Gresik (Jan - Jun 2026), I supported CV training, annotation, and validation; and at Polinema Robotics AROC_PL (Nov 2024 - Nov 2026), I led eight members on real-time vision for humanoid soccer robots.",
   product:
-    "Yes. At CV LetConnect Canada, I designed LLM architecture and inference pipelines for mobile and web applications, and supported AI-powered features launched on both the Apple App Store and Google Play Store. I also presented product demonstrations that contributed to collaborations with three foundation partners.",
+    "Yes. At CV LetConnect Canada (Apr 2025 - Jun 2026, Part-time), I designed LLM inference pipelines and supported mobile and web app releases, alongside technical demos for three foundation partners. I also built the QR-Based School Attendance PWA for SMK MM using Next.js, Supabase, and PostgreSQL (Jul 2026 milestone: 23 automated tests and production build).",
   hire:
-    "I bring a useful combination of applied AI engineering, product awareness, and leadership. I have worked on industrial computer vision, shipped LLM-powered product features, led an eight-person robotics division, and contributed to accessibility-focused projects. I am still early in my career, but I already know how to learn inside real constraints and communicate technical work clearly.",
+    "I combine applied AI research with practical software delivery: running visual anomaly-detection domain-shift experiments at National Formosa University, shipping LLM integrations at CV LetConnect Canada (Apr 2025 - Jun 2026), supporting enterprise CV workflows at PT Petrokimia Gresik (Jan - Jun 2026), and leading eight members at Polinema Robotics AROC_PL.",
   projects:
-    "LLMForAutism best represents how I approach meaningful problems. I developed the specialized LLM-based system with Malang Autism Center to support children with verbal autism. The project connects technical implementation with direct community context, and it is planned for an official launch and intellectual property registration by the center.",
+    "Key projects include Visual Defect Detection in Cast Parts (Simplified PatchCore under controlled digital brightness and contrast shifts), LLMForAutism with Malang Autism Center (2nd Place, KMIPN Innovation Creation 2025), the QR-Based School Attendance System for SMK MM (23 automated tests, Jul 2026), and Kopoin (MechaMinds product lead, Jul 2026).",
   default:
-    "I am an Informatics Engineering student focused on practical AI systems across industry, accessibility, and robotics. My experience includes computer vision at PT Petrokimia Gresik, LLM product work at CV LetConnect Canada, and image processing leadership at AROC_PL. Ask me about any of those areas and I will connect the answer to verified evidence.",
+    "I am Gabriel Batavia Xaverius, an Informatics Engineering student and International Research Intern at National Formosa University in Taichung, Taiwan (Sep 2026 - Present). My experience includes PT Petrokimia Gresik (Jan - Jun 2026), CV LetConnect Canada (Apr 2025 - Jun 2026), and Polinema Robotics AROC_PL (Nov 2024 - Nov 2026). Ask about any role, project, or credential.",
 };
 
 export function getDemoAnswer(message) {
   const normalized = message.toLowerCase();
-  if (/computer vision|image processing|robot/.test(normalized)) return DEMO_ANSWERS.vision;
-  if (/ship|product|app store|play store|llm/.test(normalized)) return DEMO_ANSWERS.product;
+  const mentionsPetro = /petrokimia|gresik|supply chain/.test(normalized);
+  const mentionsLetConnect = /letconnect|canada|part-time/.test(normalized);
+  if (mentionsPetro && mentionsLetConnect) return DEMO_ANSWERS.combinedHistory;
+  if (mentionsPetro) return DEMO_ANSWERS.petrokimia;
+  if (mentionsLetConnect) return DEMO_ANSWERS.letconnect;
+  if (/location|where|taiwan|taichung|nfu|formosa/.test(normalized)) return DEMO_ANSWERS.location;
+  if (/computer vision|image processing|robot|patchcore|defect|cast/.test(normalized)) return DEMO_ANSWERS.vision;
+  if (/ship|product|app store|play store|llm|qr|attendance/.test(normalized)) return DEMO_ANSWERS.product;
   if (/hire|fit|team|intern/.test(normalized)) return DEMO_ANSWERS.hire;
-  if (/project|autism|meaningful|strongest/.test(normalized)) return DEMO_ANSWERS.projects;
+  if (/project|autism|meaningful|strongest|kopoin|work/.test(normalized)) return DEMO_ANSWERS.projects;
   return DEMO_ANSWERS.default;
 }
 

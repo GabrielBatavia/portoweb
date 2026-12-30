@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { validateChatBody, isOriginAllowed } from "../src/http.js";
 import { buildMessages, createSystemPrompt } from "../src/prompt.js";
 import { parseDeepSeekFrames } from "../src/deepseek.js";
 import { handleChat } from "../src/chat-handler.js";
 import { handleHealth } from "../src/health-handler.js";
+import { VERIFIED_PROFILE } from "../src/profile.js";
+import { PROFILE, EXPERIENCE, PROJECTS, CERTIFICATIONS } from "../../src/data/portfolio-data.js";
 
 function createResponseRecorder() {
   return {
@@ -64,7 +67,8 @@ test("system prompt is grounded and conversation history remains bounded", () =>
   const prompt = createSystemPrompt();
   assert.match(prompt, /Never invent/);
   assert.match(prompt, /Gabriel Batavia Xaverius/);
-  assert.match(prompt, /gabrielbatavia7@gmail.com/);
+  assert.match(prompt, /gabrielbatavia7@gmail\.com/);
+  assert.match(prompt, /Taichung, Taiwan/);
 
   const history = Array.from({ length: 10 }, (_, index) => ({
     role: index % 2 ? "assistant" : "user",
@@ -104,23 +108,61 @@ test("health endpoint reports demo readiness without exposing configuration", ()
   assert.equal(res.body().includes("DEEPSEEK_API_KEY"), false);
 });
 
-test("demo chat emits the stable status, delta, and done event contract", async () => {
-  const res = createResponseRecorder();
-  const req = {
-    method: "POST",
-    headers: { origin: "http://localhost:5173" },
-    body: { message: "Why should we hire you?", history: [] },
-    once() {},
-    off() {},
-  };
+function extractSseText(sseBody) {
+  return sseBody
+    .split(/\r?\n\r?\n/)
+    .filter((frame) => frame.startsWith("event: delta"))
+    .map((frame) => {
+      const dataLine = frame.split(/\r?\n/).find((line) => line.startsWith("data:"));
+      if (!dataLine) return "";
+      return JSON.parse(dataLine.slice(5).trim()).text ?? "";
+    })
+    .join("");
+}
 
-  await handleChat(req, res, {
-    env: { DEMO_MODE: "true", ALLOWED_ORIGINS: "http://localhost:5173" },
-  });
+test("demo chat emits the stable status, delta, and done event contract and matches Dec 30 CV", async () => {
+  for (const [question, expectedPattern] of [
+    ["Why should we hire you?", /National Formosa University/],
+    ["Tell me about Petrokimia Gresik", /Jan 2026 to Jun 2026|Jan - Jun 2026/],
+    ["Tell me about LetConnect Canada", /Apr 2025 to Jun 2026|Apr 2025 - Jun 2026/],
+    ["Where are you currently located?", /Taichung, Taiwan/],
+  ]) {
+    const res = createResponseRecorder();
+    const req = {
+      method: "POST",
+      headers: { origin: "http://localhost:5173" },
+      body: { message: question, history: [] },
+      once() {},
+      off() {},
+    };
 
-  assert.equal(res.statusCode, 200);
-  assert.match(res.getHeader("content-type"), /text\/event-stream/);
-  assert.match(res.body(), /event: status/);
-  assert.match(res.body(), /event: delta/);
-  assert.match(res.body(), /event: done/);
+    await handleChat(req, res, {
+      env: { DEMO_MODE: "true", ALLOWED_ORIGINS: "http://localhost:5173" },
+    });
+
+    assert.equal(res.statusCode, 200);
+    assert.match(res.getHeader("content-type"), /text\/event-stream/);
+    assert.match(res.body(), /event: status/);
+    assert.match(res.body(), /event: delta/);
+    assert.match(res.body(), /event: done/);
+    assert.match(extractSseText(res.body()), expectedPattern);
+  }
+});
+
+test("frontend portfolio data and backend verified-profile stay synchronized", () => {
+  assert.equal(VERIFIED_PROFILE.identity.name, PROFILE.name);
+  assert.equal(VERIFIED_PROFILE.identity.location, PROFILE.location);
+  assert.equal(VERIFIED_PROFILE.identity.email, PROFILE.email);
+  assert.equal(VERIFIED_PROFILE.experience.length, EXPERIENCE.length);
+  assert.equal(VERIFIED_PROFILE.certifications.length, CERTIFICATIONS.length);
+
+  for (const project of PROJECTS) {
+    assert.ok(
+      VERIFIED_PROFILE.projects.some((entry) => entry.name === project.title),
+      `Missing project in verified-profile.json: ${project.title}`,
+    );
+  }
+
+  const rawProfile = readFileSync(new URL("../data/verified-profile.json", import.meta.url), "utf8");
+  assert.equal(/intellectual property|official launch/i.test(rawProfile), false);
 });

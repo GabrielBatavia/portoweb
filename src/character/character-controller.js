@@ -12,10 +12,11 @@ const IMAGE_STATE_FALLBACK = {
 };
 
 export class CharacterController {
-  constructor({ shell, wrap, statusLabel }) {
+  constructor({ shell, wrap, statusLabel, stage3d = null }) {
     this.shell = shell;
     this.wrap = wrap;
     this.statusLabel = statusLabel;
+    this.stage3d = stage3d;
     this.images = new Map(
       [...wrap.querySelectorAll("[data-state]")].map((image) => [image.dataset.state, image]),
     );
@@ -39,6 +40,7 @@ export class CharacterController {
       document.documentElement.addEventListener("pointerleave", this.resetPointer);
     }
 
+    this.stage3d?.init();
     this.setState("greeting");
     window.setTimeout(() => {
       if (this.state === "greeting") this.setState("idle");
@@ -61,6 +63,8 @@ export class CharacterController {
     if (nextImage.classList.contains("has-error")) {
       this.images.get("idle")?.classList.add("is-active");
     }
+
+    this.stage3d?.setState(nextState);
   }
 
   handlePointerMove(event) {
@@ -80,5 +84,6 @@ export class CharacterController {
   destroy() {
     window.removeEventListener("pointermove", this.handlePointerMove);
     document.documentElement.removeEventListener("pointerleave", this.resetPointer);
+    this.stage3d?.destroy();
   }
 }

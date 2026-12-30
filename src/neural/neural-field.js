@@ -1,19 +1,21 @@
 const STATE_COLORS = {
-  idle: [140, 123, 255],
-  greeting: [183, 173, 255],
-  listening: [205, 198, 255],
-  thinking: [152, 135, 255],
-  speaking: [183, 173, 255],
-  error: [255, 141, 135],
+  idle: [245, 158, 11],
+  greeting: [251, 191, 36],
+  listening: [242, 237, 228],
+  thinking: [245, 158, 11],
+  speaking: [251, 191, 36],
+  error: [248, 113, 113],
 };
 
 export class NeuralField {
-  constructor(canvas) {
+  constructor(canvas, heroSection = null) {
     this.canvas = canvas;
+    this.heroSection = heroSection;
     this.context = canvas.getContext("2d", { alpha: true });
     this.points = [];
     this.state = "idle";
     this.running = false;
+    this.inView = true;
     this.frame = 0;
     this.time = 0;
     this.pointer = { x: 0.5, y: 0.5, active: false };
@@ -29,8 +31,31 @@ export class NeuralField {
     window.addEventListener("resize", this.resize, { passive: true });
     window.addEventListener("pointermove", this.handlePointer, { passive: true });
     document.addEventListener("visibilitychange", this.handleVisibility);
+
+    if (this.heroSection && "IntersectionObserver" in window) {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          this.inView = Boolean(entries[0]?.isIntersecting);
+          this.syncRunning();
+        },
+        { threshold: 0.01 },
+      );
+      this.observer.observe(this.heroSection);
+    }
+
     this.running = true;
     this.draw();
+  }
+
+  syncRunning() {
+    const shouldRun = !document.hidden && this.inView;
+    if (shouldRun === this.running) return;
+    this.running = shouldRun;
+    if (this.running) {
+      this.draw();
+    } else {
+      window.cancelAnimationFrame(this.frame);
+    }
   }
 
   resize() {
@@ -46,14 +71,14 @@ export class NeuralField {
 
   seedPoints() {
     const area = this.width * this.height;
-    const count = Math.max(26, Math.min(72, Math.round(area / 26000)));
+    const count = Math.max(24, Math.min(64, Math.round(area / 28000)));
     this.points = Array.from({ length: count }, (_, index) => ({
       x: Math.random() * this.width,
       y: Math.random() * this.height,
       originX: Math.random() * this.width,
       originY: Math.random() * this.height,
-      vx: (Math.random() - 0.5) * 0.13,
-      vy: (Math.random() - 0.5) * 0.13,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: (Math.random() - 0.5) * 0.12,
       radius: 0.55 + Math.random() * 1.15,
       phase: index * 0.73 + Math.random() * Math.PI,
     }));
@@ -70,8 +95,7 @@ export class NeuralField {
   }
 
   handleVisibility() {
-    this.running = !document.hidden;
-    if (this.running) this.draw();
+    this.syncRunning();
   }
 
   getCharacterTarget() {
@@ -129,7 +153,7 @@ export class NeuralField {
         const distance = Math.hypot(one.x - two.x, one.y - two.y);
         if (distance > threshold) continue;
 
-        const strength = (1 - distance / threshold) * (this.state === "thinking" ? 0.22 : 0.11);
+        const strength = (1 - distance / threshold) * (this.state === "thinking" ? 0.2 : 0.1);
         this.context.beginPath();
         this.context.moveTo(one.x, one.y);
         this.context.lineTo(two.x, two.y);
@@ -143,8 +167,8 @@ export class NeuralField {
   drawSpeakingWave(target, color) {
     if (this.state !== "speaking") return;
     const progress = (this.time * 0.00028) % 1;
-    const radius = 40 + progress * Math.min(this.width, this.height) * 0.46;
-    const alpha = (1 - progress) * 0.16;
+    const radius = 40 + progress * Math.min(this.width, this.height) * 0.44;
+    const alpha = (1 - progress) * 0.15;
     this.context.beginPath();
     this.context.arc(target.x, target.y, radius, -0.85, 0.85);
     this.context.strokeStyle = `rgba(${color.join(",")},${alpha})`;
@@ -163,7 +187,7 @@ export class NeuralField {
     this.drawConnections(color);
 
     for (const point of this.points) {
-      const flicker = 0.42 + Math.sin(timestamp * 0.001 + point.phase) * 0.15;
+      const flicker = 0.36 + Math.sin(timestamp * 0.001 + point.phase) * 0.14;
       this.context.beginPath();
       this.context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
       this.context.fillStyle = `rgba(${color.join(",")},${flicker})`;
@@ -177,6 +201,7 @@ export class NeuralField {
 
   destroy() {
     this.running = false;
+    this.observer?.disconnect();
     window.cancelAnimationFrame(this.frame);
     window.removeEventListener("resize", this.resize);
     window.removeEventListener("pointermove", this.handlePointer);

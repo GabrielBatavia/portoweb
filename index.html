@@ -5,150 +5,287 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Meet Gabriel Batavia, an applied AI engineer building practical systems for industry, accessibility, and robotics."
+      content="Gabriel Batavia Xaverius — Applied AI, Computer Vision, and Software Development. Informatics engineering undergraduate and research intern at National Formosa University."
     />
-    <meta name="theme-color" content="#07080a" />
-    <title>Gabriel Batavia — Applied AI Engineer</title>
+    <meta name="theme-color" content="#131210" />
+    <title>Gabriel Batavia Xaverius — Applied AI · Computer Vision · Software Development</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500;6..96,600&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%238c7bff%22/><path d=%22M9 23V9h7.3c4 0 6.3 1.4 6.3 4.4 0 1.8-.9 3-2.4 3.6 1.9.5 2.9 1.8 2.9 3.7 0 .8-.1 1.6-.5 2.3h-4c.5-.5.7-1.1.7-1.8 0-1.6-1.1-2.3-3.3-2.3h-3.2V23H9zm3.8-6.9h3.1c1.9 0 2.9-.7 2.9-2.1s-1-2-2.9-2h-3.1v4.1z%22 fill=%22%2307080a%22/></svg>" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23f59e0b%22/><path d=%22M9 23V9h7.3c4 0 6.3 1.4 6.3 4.4 0 1.8-.9 3-2.4 3.6 1.9.5 2.9 1.8 2.9 3.7 0 .8-.1 1.6-.5 2.3h-4c.5-.5.7-1.1.7-1.8 0-1.6-1.1-2.3-3.3-2.3h-3.2V23H9zm3.8-6.9h3.1c1.9 0 2.9-.7 2.9-2.1s-1-2-2.9-2h-3.1v4.1z%22 fill=%22%23131210%22/></svg>"
+    />
   </head>
   <body>
-    <a class="skip-link" href="#conversation">Skip to conversation</a>
+    <a class="skip-link" href="#conversation">Skip to AI assistant</a>
 
     <div class="app-shell" data-character-state="greeting">
-      <canvas id="neural-field" aria-hidden="true"></canvas>
-      <div class="ambient ambient-one" aria-hidden="true"></div>
-      <div class="ambient ambient-two" aria-hidden="true"></div>
-      <div class="film-grain" aria-hidden="true"></div>
-
       <header class="topbar">
-        <a class="wordmark" href="#conversation" aria-label="Gabriel Batavia home">
+        <a class="wordmark" href="#hero" aria-label="Gabriel Batavia home">
           <span class="wordmark-name">Gabriel</span>
           <span class="wordmark-index">GBX / 26</span>
         </a>
 
-        <div class="availability" aria-label="Availability status">
-          <span class="availability-pulse" aria-hidden="true"></span>
-          Open to AI engineering opportunities
-        </div>
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#work">Work</a>
+          <a href="#experience">Experience</a>
+          <a href="#skills">Skills</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
 
-        <button class="memory-trigger" type="button" data-memory="profile" aria-controls="memory-panel">
-          <span>Explore profile</span>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </button>
+        <div class="topbar-actions">
+          <button class="nav-ask-btn" type="button" data-nav-ask>Ask</button>
+          <a class="nav-resume-btn" href="/Gabriel-Batavia-CV.pdf" target="_blank" rel="noreferrer">Résumé ↗</a>
+          <button class="memory-trigger" type="button" data-memory="profile" aria-controls="memory-panel">
+            <span>Explore profile</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
       </header>
 
-      <main class="theatre" id="conversation">
-        <section class="conversation-stage" aria-labelledby="intro-title">
-          <div class="stage-kicker reveal reveal-one">
-            <span class="stage-index">01</span>
-            <span>Applied AI · Computer Vision · Product Systems</span>
-          </div>
+      <section id="hero" class="hero-runway" aria-labelledby="intro-title">
+        <canvas id="neural-field" aria-hidden="true"></canvas>
+        <div class="ambient ambient-one" aria-hidden="true"></div>
+        <div class="ambient ambient-two" aria-hidden="true"></div>
 
-          <div class="intro-copy reveal reveal-two">
-            <p class="intro-label">Meet Gabriel</p>
-            <h1 id="intro-title">
-              Practical intelligence,<br />
-              built for the <em>real world.</em>
-            </h1>
-          </div>
-
-          <div class="conversation" aria-label="Conversation with Gabriel">
-            <div id="transcript" class="transcript" role="log" aria-live="polite" aria-relevant="additions text">
-              <article class="message message-assistant is-visible" data-message-id="greeting">
-                <p>Hi, I'm Gabriel. You can explore my work — or just ask me anything.</p>
-              </article>
-            </div>
-
-            <div id="prompt-list" class="prompt-list" aria-label="Suggested questions">
-              <button type="button" data-prompt="Why should we hire you for an AI engineering internship?">
-                Why should we hire you?
-              </button>
-              <button type="button" data-prompt="Show me your strongest computer vision experience.">
-                Show your strongest CV work
-              </button>
-              <button type="button" data-prompt="Have you shipped AI into real products?">
-                Have you shipped AI products?
-              </button>
-            </div>
-
-            <form id="chat-form" class="chat-form" novalidate>
-              <label class="sr-only" for="chat-input">Ask Gabriel a question</label>
-              <div class="input-shell">
-                <span class="input-orbit" aria-hidden="true"></span>
-                <textarea
-                  id="chat-input"
-                  name="message"
-                  rows="1"
-                  maxlength="1000"
-                  placeholder="Ask Gabriel about his experience..."
-                  autocomplete="off"
-                ></textarea>
-                <button id="send-button" class="send-button" type="submit" aria-label="Send question">
-                  <span class="send-label">Ask</span>
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                </button>
+        <div class="hero-sticky">
+          <div class="theatre" id="conversation">
+            <div class="hero-left">
+              <div class="stage-kicker">
+                <span class="availability-pulse" aria-hidden="true"></span>
+                <span>Taichung, Taiwan · Open to AI engineering opportunities</span>
               </div>
-              <div class="form-meta">
-                <p>
-                  <span class="ai-mark" aria-hidden="true">✦</span>
-                  AI-powered representation grounded in Gabriel's verified profile.
+
+              <div class="intro-copy">
+                <h1 id="intro-title">
+                  Gabriel Batavia <em>Xaverius</em>
+                </h1>
+                <p class="intro-headline">Applied AI · Computer Vision · Software Development</p>
+                <p class="intro-summary">
+                  Informatics engineering undergraduate and research intern at National Formosa University.
+                  I study how visual inspection models respond to changes in image conditions and have built
+                  LLM applications for mobile and web.
                 </p>
-                <button id="cancel-button" class="cancel-button" type="button" hidden>Stop response</button>
+                <div class="hero-ctas">
+                  <a class="btn-amber" href="#work">View selected work</a>
+                  <a class="btn-ghost" href="/Gabriel-Batavia-CV.pdf" target="_blank" rel="noreferrer">Résumé ↗</a>
+                  <a class="btn-subtle" href="#skills" data-explore-skills>Explore skills</a>
+                </div>
               </div>
-            </form>
+
+              <div class="conversation" aria-label="Ask Gabriel's AI assistant">
+                <div class="conversation-head">
+                  <span class="conversation-label">Ask Gabriel’s AI assistant</span>
+                  <span class="conversation-sub">Answers are based on Gabriel’s portfolio and résumé.</span>
+                </div>
+
+                <div id="transcript" class="transcript" role="log" aria-live="polite" aria-relevant="additions text">
+                  <article class="message message-assistant is-visible" data-message-id="greeting">
+                    <p>Hi, I'm Gabriel's AI assistant. Explore selected work below or ask about my research, internships, and projects.</p>
+                  </article>
+                </div>
+
+                <div id="prompt-list" class="prompt-list" aria-label="Suggested questions">
+                  <button type="button" data-prompt="Why should we hire you for an AI engineering internship?">
+                    Why should we hire you?
+                  </button>
+                  <button type="button" data-prompt="Tell me about your work at PT Petrokimia Gresik and CV LetConnect Canada.">
+                    Petrokimia &amp; LetConnect dates
+                  </button>
+                  <button type="button" data-prompt="Show me your strongest computer vision and anomaly detection work.">
+                    Strongest CV work
+                  </button>
+                </div>
+
+                <form id="chat-form" class="chat-form" novalidate>
+                  <label class="sr-only" for="chat-input">Ask Gabriel's AI assistant</label>
+                  <div class="input-shell">
+                    <span class="input-orbit" aria-hidden="true"></span>
+                    <textarea
+                      id="chat-input"
+                      name="message"
+                      rows="1"
+                      maxlength="1000"
+                      placeholder="Ask about Gabriel's experience or projects..."
+                      autocomplete="off"
+                    ></textarea>
+                    <button id="send-button" class="send-button" type="submit" aria-label="Send question">
+                      <span class="send-label">Ask</span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                    </button>
+                  </div>
+                  <div class="form-meta">
+                    <p>
+                      <span class="ai-mark" aria-hidden="true">✦</span>
+                      Answers are based on Gabriel’s portfolio and résumé.
+                    </p>
+                    <button id="cancel-button" class="cancel-button" type="button" hidden>Stop response</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <section class="character-stage" aria-label="Gabriel portrait and 3D bust stage">
+              <div class="character-aura" aria-hidden="true">
+                <span class="aura-ring aura-ring-one"></span>
+                <span class="aura-ring aura-ring-two"></span>
+                <span class="aura-axis"></span>
+              </div>
+
+              <div id="character-wrap" class="character-wrap" data-stage-mode="2d">
+                <img class="character-image is-active" data-state="idle" src="/assets/character/neural-idle.webp" alt="Portrait of Gabriel Batavia Xaverius" />
+                <img class="character-image" data-state="greeting" src="/assets/character/neural-greeting.webp" alt="" />
+                <img class="character-image" data-state="thinking" src="/assets/character/neural-thinking.webp" alt="" />
+                <img class="character-image" data-state="speaking" src="/assets/character/neural-speaking.webp" alt="" />
+                <img class="character-image" data-state="error" src="/assets/character/neural-error.webp" alt="" />
+                <div class="character-rim" aria-hidden="true"></div>
+              </div>
+
+              <div class="stage-progress-track" aria-hidden="true">
+                <span id="stage-progress-fill" class="stage-progress-fill"></span>
+              </div>
+
+              <div class="identity-plate">
+                <div>
+                  <span class="identity-name">Gabriel Batavia Xaverius</span>
+                  <span class="identity-role">NFU Research Intern · Taichung, Taiwan</span>
+                </div>
+                <div class="stage-hud">
+                  <span id="stage-mode-badge" class="stage-mode-badge">2D Portrait</span>
+                  <div class="character-status" aria-live="polite">
+                    <span class="status-light" aria-hidden="true"></span>
+                    <span id="character-status-label">Ready</span>
+                  </div>
+                </div>
+              </div>
+
+              <p class="scroll-hint">Scroll to transition portrait into 3D bust ↓</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <main class="portfolio-main">
+        <section id="work" class="portfolio-section" aria-labelledby="work-heading">
+          <div class="section-container">
+            <header class="section-header">
+              <span class="section-index">01 / Selected Work</span>
+              <h2 id="work-heading">Selected Work</h2>
+              <p>Research under domain shift, assistive AI, full-stack production workflows, and robotics contributions.</p>
+            </header>
+
+            <div id="work-grid" class="work-grid"></div>
+            <div id="additional-research-card" class="research-callout"></div>
           </div>
         </section>
 
-        <section class="character-stage reveal reveal-three" aria-label="Gabriel character">
-          <div class="character-aura" aria-hidden="true">
-            <span class="aura-ring aura-ring-one"></span>
-            <span class="aura-ring aura-ring-two"></span>
-            <span class="aura-axis"></span>
-          </div>
+        <section id="experience" class="portfolio-section" aria-labelledby="experience-heading">
+          <div class="section-container">
+            <header class="section-header">
+              <span class="section-index">02 / Experience &amp; Leadership</span>
+              <h2 id="experience-heading">Experience &amp; Leadership</h2>
+              <p>Research internships, applied AI engineering, enterprise workflows, and robotics leadership.</p>
+            </header>
 
-          <div id="character-wrap" class="character-wrap">
-            <img class="character-image is-active" data-state="idle" src="/assets/character/neural-idle.webp" alt="" />
-            <img class="character-image" data-state="greeting" src="/assets/character/neural-greeting.webp" alt="" />
-            <img class="character-image" data-state="thinking" src="/assets/character/neural-thinking.webp" alt="" />
-            <img class="character-image" data-state="speaking" src="/assets/character/neural-speaking.webp" alt="" />
-            <img class="character-image" data-state="error" src="/assets/character/neural-error.webp" alt="" />
-            <div class="character-rim" aria-hidden="true"></div>
+            <div id="experience-list" class="experience-list"></div>
           </div>
+        </section>
 
-          <div class="identity-plate">
-            <div>
-              <span class="identity-name">Gabriel Batavia Xaverius</span>
-              <span class="identity-role">AI · Computer Vision · Applied ML</span>
+        <section id="skills" class="portfolio-section" aria-labelledby="skills-heading">
+          <div class="section-container">
+            <header class="section-header">
+              <span class="section-index">03 / Skills</span>
+              <h2 id="skills-heading">Skills</h2>
+              <p>Hover, tap, or focus any keycap or skill button to inspect how each tool is used across projects.</p>
+            </header>
+
+            <div class="skill-inspector" aria-live="polite">
+              <div class="skill-inspector-head">
+                <h3 id="skill-inspector-title">Explore Skills &amp; Tooling</h3>
+                <span id="skill-inspector-category" class="section-pill">Interactive 3D Keyboard + HTML Index</span>
+              </div>
+              <p id="skill-inspector-desc">
+                Hover, tap, focus with Tab, or click keys on the 3D keyboard to inspect how each tool is used.
+              </p>
             </div>
-            <div class="character-status" aria-live="polite">
-              <span class="status-light" aria-hidden="true"></span>
-              <span id="character-status-label">Ready</span>
+
+            <div id="skills-3d-wrap" class="skills-3d-wrap">
+              <div id="skills-3d-stage" class="skills-3d-stage" aria-label="Interactive 3D keyboard of 24 skills">
+                <div class="skills-3d-placeholder">Loading 3D keyboard…</div>
+              </div>
+            </div>
+
+            <div id="skills-html-grid" class="skills-html-grid"></div>
+
+            <div class="additional-skills-box">
+              <h3>Additional Software &amp; Workflow Skills</h3>
+              <ul id="additional-skills-list" class="skill-chip-list"></ul>
             </div>
           </div>
+        </section>
 
-          <p class="portrait-alt">Near-photoreal AI representation of Gabriel Batavia.</p>
+        <section id="about" class="portfolio-section" aria-labelledby="about-heading">
+          <div class="section-container">
+            <header class="section-header">
+              <span class="section-index">04 / About &amp; Education</span>
+              <h2 id="about-heading">About &amp; Education</h2>
+              <p>Academic foundation, research direction, and working languages.</p>
+            </header>
+
+            <div id="about-grid" class="about-grid"></div>
+          </div>
+        </section>
+
+        <section id="awards" class="portfolio-section" aria-labelledby="awards-heading">
+          <div class="section-container">
+            <header class="section-header">
+              <span class="section-index">05 / Credentials &amp; Recognition</span>
+              <h2 id="awards-heading">Awards, Certifications &amp; Speaking</h2>
+              <p>National competition honours, cloud and IoT credentials, and community workshops.</p>
+            </header>
+
+            <div id="awards-grid" class="awards-grid"></div>
+            <div id="speaking-grid" class="speaking-grid"></div>
+          </div>
+        </section>
+
+        <section id="contact" class="portfolio-section contact-section" aria-label="Contact">
+          <div class="section-container">
+            <div id="contact-card" class="contact-card"></div>
+          </div>
         </section>
       </main>
 
-      <nav class="memory-rail" aria-label="Profile memory index">
-        <span class="rail-label">Memory index</span>
-        <button type="button" data-memory="experience"><span>02</span>Experience</button>
-        <button type="button" data-memory="work"><span>03</span>Work</button>
-        <button type="button" data-memory="recognition"><span>04</span>Recognition</button>
-        <a href="/Gabriel-Batavia-CV.pdf" target="_blank" rel="noreferrer"><span>05</span>CV ↗</a>
-      </nav>
-
       <footer class="scene-footer">
-        <span>Malang, Indonesia</span>
+        <span>Taichung, Taiwan · Gabriel Batavia Xaverius</span>
         <span class="footer-line" aria-hidden="true"></span>
+        <span>3D keyboard concept inspired by Naresh Khatri (MIT)</span>
         <a href="mailto:gabrielbatavia7@gmail.com">gabrielbatavia7@gmail.com</a>
       </footer>
+    </div>
+
+    <div id="project-modal-backdrop" class="memory-backdrop" hidden></div>
+    <div
+      id="project-modal"
+      class="project-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="project-modal-title"
+    >
+      <div class="project-modal-bar">
+        <span class="memory-eyebrow">Selected work · Evidence &amp; Scope</span>
+        <button id="project-modal-close" class="modal-close-btn" type="button" aria-label="Close project details">
+          <span>Close</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div id="project-modal-body" class="project-modal-body"></div>
     </div>
 
     <div id="memory-backdrop" class="memory-backdrop" hidden></div>
