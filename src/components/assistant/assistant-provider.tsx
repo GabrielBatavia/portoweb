@@ -1,0 +1,359 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { ChatClient, type ChatHistoryItem } from "@/lib/chat-client";
+
+export type ExpressionState =
+  | "idle"
+  | "greeting"
+  | "listening"
+  | "thinking"
+  | "speaking"
+  | "error";
+
+export type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  streaming?: boolean;
+  isError?: boolean;
+};
+
+export type MemoryKey = "profile" | "experience" | "work" | "recognition";
+
+export const SUGGESTED_PROMPTS = [
+  "Where are you based and what are you researching at NFU?",
+  "Walk me through your Petrokimia Gresik internship.",
+  "Tell me about LLMForAutism and your strongest projects.",
+] as const;
+
+const SAFE_FALLBACK =
+  "I can't reach my AI service right now, but my verified experience is still available in Explore profile.";
+
+export const PORTRAIT_BY_STATE: Record<ExpressionState, string> = {
+  idle: "/assets/character/neural-idle.webp",
+  greeting: "/assets/character/neural-greeting.webp",
+  listening: "/assets/character/neural-greeting.webp",
+  thinking: "/assets/character/neural-thinking.webp",
+  speaking: "/assets/character/neural-speaking.webp",
+  error: "/assets/character/neural-error.webp",
+};
+
+export type ChatMode = "unknown" | "live" | "demo" | "unconfigured";
+
+export const LABEL_BY_STATE: Record<ExpressionState, string> = {
+  idle: "Ready",
+  greeting: "Present",
+  listening: "Listening",
+  thinking: "Thinking",
+  speaking: "Responding",
+  error: "Reconnect",
+};
+
+type AssistantContextValue = {
+  messages: ChatMessage[];
+  busy: boolean;
+  expression: ExpressionState;
+  mode: ChatMode;
+  drawerOpen: boolean;
+  memoryOpen: MemoryKey | null;
+  askInView: boolean;
+  heroInView: boolean;
+  setAskInView: (visible: boolean) => void;
+  setHeroInView: (visible: boolean) => void;
+  scrollToAsk: (prefillQuestion?: string) => void;
+  openDrawer: (prefillQuestion?: string) => void;
+  closeDrawer: () => void;
+  openMemory: (key: MemoryKey) => void;
+  closeMemory: () => void;
+  ask: (question: string) => Promise<void>;
+  stop: () => void;
+  reset: () => void;
+};
+
+const AssistantContext = createContext<AssistantContextValue | null>(null);
+
+export function useAssistant() {
+  const ctx = useContext(AssistantContext);
+  if (!ctx) {
+    throw new Error("useAssistant must be used within AssistantProvider");
+  }
+  return ctx;
+}
+
+export function AssistantProvider({ children }: { children: React.ReactNode }) {
+  const client = useMemo(() => new ChatClient(), []);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [expression, setExpression] = useState<ExpressionState>("greeting");
+  const [mode, setMode] = useState<ChatMode>("unknown");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState<MemoryKey | null>(null);
+  const [heroInView, setHeroInView] = useState(true);
+  const [askInView, setAskInView] = useState(false);
+
+  const historyRef = useRef<ChatHistoryItem[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+  const busyRef = useRef(false);
+  const counterRef = useRef(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setExpression((prev) => (prev === "greeting" && !busyRef.current ? "idle" : prev));
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  // Read live vs demo mode from `/api/health` when using same-origin API.
+  useEffect(() => {
+    if (client.baseUrl) return;
+    let active = true;
+    fetch("/api/health")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { mode?: string } | null) => {
+        if (!active || !payload?.mode) return;
+        if (payload.mode === "live" || payload.mode === "demo" || payload.mode === "unconfigured") {
+          setMode(payload.mode);
+        }
+      })
+      .catch(() => {
+        // Ignore network probe failures; chat calls surface explicit errors.
+      });
+    return () => {
+      active = false;
+    };
+  }, [client.baseUrl]);
+
+  // Support legacy `?memory=profile|experience|work|recognition` URLs.
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("memory");
+    if (
+      param === "profile" ||
+      param === "experience" ||
+      param === "work" ||
+      param === "recognition"
+    ) {
+      const timer = window.setTimeout(() => setMemoryOpen(param), 450);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  const nextId = (prefix: string) => {
+    counterRef.current += 1;
+    return `${prefix}-${counterRef.current}`;
+  };
+
+  const ask = useCallback(
+    async (rawQuestion: string) => {
+      const question = rawQuestion.trim();
+      if (!question || busyRef.current) return;
+
+      const userId = nextId("u");
+      const assistantId = nextId("a");
+      busyRef.current = true;
+      setBusy(true);
+      setExpression("listening");
+
+      setMessages((prev) => [
+        ...prev,
+        { id: userId, role: "user", text: question },
+        { id: assistantId, role: "assistant", text: "", streaming: true },
+      ]);
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      let answer = "";
+      let receivedToken = false;
+
+      const thinkingTimer = window.setTimeout(() => {
+        if (busyRef.current && !receivedToken) {
+          setExpression("thinking");
+        }
+      }, 180);
+
+      try {
+        for await (const event of client.stream({
+          message: question,
+          history: historyRef.current.slice(-8),
+          signal: controller.signal,
+        })) {
+          if (event.event === "status") {
+            const payload = event.data as { state?: string; mode?: string };
+            setExpression(payload.state === "thinking" ? "thinking" : "listening");
+            if (payload.mode === "live" || payload.mode === "demo") {
+              setMode(payload.mode);
+            }
+          }
+
+          if (event.event === "done") {
+            const payload = event.data as { mode?: string };
+            if (payload.mode === "demo") setMode("demo");
+          }
+
+          if (event.event === "delta") {
+            const text = (event.data as { text?: string }).text;
+            if (text) {
+              if (!receivedToken) {
+                receivedToken = true;
+                setExpression("speaking");
+              }
+              answer += text;
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId ? { ...m, text: answer, streaming: true } : m
+                )
+              );
+            }
+          }
+
+          if (event.event === "error") {
+            const msg = (event.data as { message?: string }).message;
+            throw new Error(msg || SAFE_FALLBACK);
+          }
+        }
+
+        if (!answer.trim()) throw new Error(SAFE_FALLBACK);
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, text: answer.trim(), streaming: false } : m
+          )
+        );
+        historyRef.current = [
+          ...historyRef.current,
+          { role: "user" as const, content: question },
+          { role: "assistant" as const, content: answer.trim() },
+        ].slice(-8);
+        setExpression("idle");
+      } catch (err) {
+        const isAbort = err instanceof DOMException && err.name === "AbortError";
+        const errMsg =
+          err instanceof Error && err.message ? err.message : SAFE_FALLBACK;
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? {
+                  ...m,
+                  text: isAbort
+                    ? "Response stopped. Ask me something else when you're ready."
+                    : errMsg,
+                  streaming: false,
+                  isError: !isAbort,
+                }
+              : m
+          )
+        );
+        setExpression(isAbort ? "idle" : "error");
+      } finally {
+        window.clearTimeout(thinkingTimer);
+        abortRef.current = null;
+        busyRef.current = false;
+        setBusy(false);
+      }
+    },
+    [client]
+  );
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+  }, []);
+
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    historyRef.current = [];
+    setMessages([]);
+    setExpression("idle");
+  }, []);
+
+  const scrollToAsk = useCallback(
+    (prefillQuestion?: string) => {
+      const target = document.getElementById("ask");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.setTimeout(() => {
+          window.dispatchEvent(new CustomEvent("portfolio:focus-chat"));
+          if (prefillQuestion && prefillQuestion.trim()) {
+            void ask(prefillQuestion);
+          }
+        }, 420);
+      } else {
+        setDrawerOpen(true);
+        if (prefillQuestion && prefillQuestion.trim()) {
+          void ask(prefillQuestion);
+        }
+      }
+    },
+    [ask]
+  );
+
+  const openDrawer = useCallback(
+    (prefillQuestion?: string) => {
+      setDrawerOpen(true);
+      if (prefillQuestion && prefillQuestion.trim()) {
+        void ask(prefillQuestion);
+      }
+    },
+    [ask]
+  );
+
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const openMemory = useCallback((key: MemoryKey) => setMemoryOpen(key), []);
+  const closeMemory = useCallback(() => setMemoryOpen(null), []);
+
+  const value = useMemo<AssistantContextValue>(
+    () => ({
+      messages,
+      busy,
+      expression,
+      mode,
+      drawerOpen,
+      memoryOpen,
+      askInView,
+      heroInView,
+      setAskInView,
+      setHeroInView,
+      scrollToAsk,
+      openDrawer,
+      closeDrawer,
+      openMemory,
+      closeMemory,
+      ask,
+      stop,
+      reset,
+    }),
+    [
+      messages,
+      busy,
+      expression,
+      mode,
+      drawerOpen,
+      memoryOpen,
+      askInView,
+      heroInView,
+      scrollToAsk,
+      openDrawer,
+      closeDrawer,
+      openMemory,
+      closeMemory,
+      ask,
+      stop,
+      reset,
+    ]
+  );
+
+  return (
+    <AssistantContext.Provider value={value}>{children}</AssistantContext.Provider>
+  );
+}

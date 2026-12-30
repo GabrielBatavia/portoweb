@@ -1,10 +1,9 @@
-{
+﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "git": {
     "deploymentEnabled": {
       "master": true
     }
-  },
-  "cleanUrls": true,
-  "trailingSlash": false
+  }
 }
