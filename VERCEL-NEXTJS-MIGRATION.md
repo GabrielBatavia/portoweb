@@ -1,4 +1,4 @@
-﻿# Migration Notes: Naresh-Khatri/3d-portfolio (Next.js 16) + Neural Theatre AI
+# Migration Notes: Naresh-Khatri/3d-portfolio (Next.js 16) + Neural Theatre AI
 
 Local branch `feat/3d-portfolio-base` replaces the custom Vite frontend with the real `Naresh-Khatri/3d-portfolio` Next.js 16 + `@chibi3d/runtime` + GSAP + Lenis codebase from `F:\gabriel-portfolio-3d`, while preserving `backend/` intact for the separate `portoweb-api` Vercel project.
 
