@@ -1,7 +1,8 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { footer } from "./config";
-import { Button } from "../ui/button";
+import { buttonVariants } from "../ui/button";
+import { cn } from "@/lib/utils";
 import SocialMediaButtons from "../social/social-media-icons";
 import { config } from "@/data/config";
 
@@ -38,13 +39,14 @@ function Footer() {
       <nav aria-label="Footer navigation" className="flex flex-wrap gap-2 sm:gap-4 z-10">
         {footer.map((link) => (
           <Link
-            className="text-xs underline-offset-4 hover:underline"
+            className={cn(
+              buttonVariants({ variant: "link", size: "sm" }),
+              "cursor-can-hover text-xs"
+            )}
             href={link.href}
             key={link.href}
           >
-            <Button variant={"link"} size="sm">
-              {link.title}
-            </Button>
+            {link.title}
           </Link>
         ))}
       </nav>

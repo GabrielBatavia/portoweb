@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Download, ArrowLeft } from "lucide-react";
+import { Download, ExternalLink, ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import ResumeDoodle from "./resume-doodle";
@@ -12,7 +12,7 @@ const RESUME_PATH = "/Gabriel_Batavia_Xaverius_CV.pdf";
 
 export default function ResumeView() {
   return (
-    <div className="flex min-h-screen flex-col font-sans">
+    <main id="main-content" className="flex min-h-screen flex-col font-sans">
       <style
         dangerouslySetInnerHTML={{
           __html:
@@ -25,26 +25,41 @@ export default function ResumeView() {
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="mb-4 flex items-center justify-between gap-4"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3"
         >
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to portfolio
           </Link>
-          <a
-            href={RESUME_PATH}
-            download="Gabriel_Batavia_Xaverius_CV.pdf"
-            className={cn(
-              buttonVariants(),
-              "inline-flex items-center gap-2 rounded-full text-sm font-semibold"
-            )}
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download PDF
-          </a>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={RESUME_PATH}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "inline-flex items-center gap-1.5 rounded-full text-xs sm:text-sm font-medium"
+              )}
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Open PDF</span>
+              <span className="sm:hidden">Open</span>
+            </a>
+            <a
+              href={RESUME_PATH}
+              download="Gabriel_Batavia_Xaverius_CV.pdf"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "inline-flex items-center gap-2 rounded-full text-xs sm:text-sm font-semibold"
+              )}
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download PDF
+            </a>
+          </div>
         </motion.div>
       </div>
 
@@ -61,6 +76,6 @@ export default function ResumeView() {
           />
         </motion.div>
       </div>
-    </div>
+    </main>
   );
 }

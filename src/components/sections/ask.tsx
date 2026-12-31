@@ -1,10 +1,15 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowUp,
   Box,
+  FileText,
+  Info,
+  Loader2,
+  RefreshCw,
   RotateCcw,
   Sparkles,
   Square,
@@ -13,25 +18,48 @@ import {
 import { cn } from "@/lib/utils";
 import SectionWrapper from "../ui/section-wrapper";
 import { SectionHeader } from "./section-header";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePerfProfile } from "@/hooks/use-perf-profile";
 import {
   LABEL_BY_STATE,
+  MODE_BADGE_LABEL,
   PORTRAIT_BY_STATE,
   SUGGESTED_PROMPTS,
   useAssistant,
+  type MemoryKey,
 } from "@/components/assistant/assistant-provider";
 import Portrait3DCanvas from "@/components/assistant/portrait-3d-canvas";
+
+const ASK_PROMPTS = [
+  "Where are you based and what are you researching at NFU?",
+  "Walk me through your Petrokimia Gresik internship.",
+  "What did you build at CV LetConnect Canada?",
+  "Tell me about Visual Defect Detection and LLMForAutism.",
+] as const;
+
+const PROFILE_SHORTCUTS: { label: string; key: MemoryKey }[] = [
+  { label: "Profile", key: "profile" },
+  { label: "Experience", key: "experience" },
+  { label: "Work", key: "work" },
+  { label: "Awards", key: "recognition" },
+];
 
 /**
  * Neural Theatre AI Stage (`#ask`) placed right after `#hero` and before `#work`.
  * Left: Crisp 5-state realistic portrait with scroll-driven 2.5D depth tilt and
  * amber rim lighting, plus an optional clean switch to preview the stylized
- * Blender 3D bust (`gabriel-bust.glb`) without uncanny 50/50 double-exposure.
- * Right: Full multi-turn SSE streaming chat console built with template design tokens.
+ * Blender 3D bust (`gabriel-bust.glb`) with smooth loading and error states.
+ * Right: Full multi-turn SSE streaming chat console built with template design tokens,
+ * gracefully serving verified profile summaries when live AI is unconfigured.
  */
 const AskSection = () => {
   const {
@@ -43,12 +71,13 @@ const AskSection = () => {
     stop,
     reset,
     setAskInView,
+    openMemory,
   } = useAssistant();
   const { disable3D, reducedMotion, ready: perfReady } = usePerfProfile();
 
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
   const [input, setInput] = useState("");
   const [scrollDepth, setScrollDepth] = useState(0);
@@ -103,8 +132,14 @@ const AskSection = () => {
     return () => window.removeEventListener("portfolio:focus-chat", onFocusChat);
   }, []);
 
+  // Scroll only the internal Radix transcript viewport so the page never jumps.
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (messages.length === 0) return;
+    const viewport = scrollAreaRef.current?.querySelector<HTMLElement>(
+      "[data-radix-scroll-area-viewport]"
+    );
+    if (!viewport) return;
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   const handleStatusChange = useCallback(
@@ -128,7 +163,11 @@ const AskSection = () => {
     void ask(q);
   };
 
-  const showing3D = canUse3D && viewMode === "3d" && modelStatus !== "error";
+  // Keep 2D portrait visible until the GLB bust finishes loading to avoid a blank flash.
+  const bustRequested = canUse3D && viewMode === "3d";
+  const showing3D = bustRequested && modelStatus === "ready";
+  const loading3D = bustRequested && modelStatus === "loading";
+
   const depthTiltX = reducedMotion ? 0 : (0.5 - scrollDepth) * 6 - parallax.y * 5;
   const depthTiltY = reducedMotion ? 0 : (scrollDepth - 0.5) * 7 + parallax.x * 7;
   const portraitScale = reducedMotion ? 1 : 1.03 + scrollDepth * 0.04;
@@ -138,7 +177,16 @@ const AskSection = () => {
       ? "bg-red-500"
       : expression === "speaking" || expression === "thinking"
         ? "bg-primary"
-        : "bg-emerald-400";
+        : mode === "unconfigured"
+          ? "bg-amber-400"
+          : "bg-emerald-400";
+
+  const badgeTone =
+    mode === "live"
+      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400"
+      : mode === "demo"
+        ? "border-primary/40 bg-primary/10 text-primary"
+        : "border-border bg-secondary/60 text-muted-foreground";
 
   return (
     <SectionWrapper id="ask" className="relative max-w-7xl mx-auto py-20 sm:py-24 px-4 sm:px-6 scroll-mt-16">
@@ -191,10 +239,10 @@ const AskSection = () => {
                     <button
                       type="button"
                       onClick={() => setViewMode("2d")}
-                      aria-pressed={!showing3D}
+                      aria-pressed={!bustRequested || modelStatus === "error"}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors",
-                        !showing3D
+                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        !bustRequested || modelStatus === "error"
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       )}
@@ -205,16 +253,20 @@ const AskSection = () => {
                     <button
                       type="button"
                       onClick={() => setViewMode("3d")}
-                      aria-pressed={showing3D}
+                      aria-pressed={bustRequested && modelStatus !== "error"}
                       disabled={modelStatus === "error"}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors disabled:opacity-40",
-                        showing3D
+                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        bustRequested && modelStatus !== "error"
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       )}
                     >
-                      <Box className="h-2.5 w-2.5" aria-hidden="true" />
+                      {loading3D ? (
+                        <Loader2 className="h-2.5 w-2.5 motion-safe:animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Box className="h-2.5 w-2.5" aria-hidden="true" />
+                      )}
                       <span>3D Bust</span>
                     </button>
                   </div>
@@ -297,13 +349,39 @@ const AskSection = () => {
                   )}
                 </div>
 
-                {/* Stylized 3D GLB bust mounted cleanly on demand (zero ghost overlay) */}
-                {canUse3D && viewMode === "3d" && (
+                {/* Stylized 3D GLB bust mounted cleanly on demand */}
+                {bustRequested && modelStatus !== "error" && (
                   <Portrait3DCanvas
                     morph={1}
                     active={sectionVisible && showing3D}
                     onStatusChange={handleStatusChange}
                   />
+                )}
+
+                {loading3D && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4"
+                  >
+                    <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/85 px-3.5 py-1.5 text-xs font-medium text-foreground backdrop-blur-md shadow-md">
+                      <Loader2 className="h-3.5 w-3.5 text-primary motion-safe:animate-spin" aria-hidden="true" />
+                      <span>Loading 3D bust...</span>
+                    </span>
+                  </div>
+                )}
+
+                {bustRequested && modelStatus === "error" && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4"
+                  >
+                    <span className="inline-flex items-center gap-2 rounded-full border border-border/80 bg-background/90 px-3.5 py-1.5 text-[11px] font-medium text-muted-foreground backdrop-blur-md shadow-md">
+                      <Info className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      <span>3D preview unavailable in this browser.</span>
+                    </span>
+                  </div>
                 )}
 
                 <div
@@ -315,9 +393,13 @@ const AskSection = () => {
               <div className="relative z-10 px-4 pb-4 pt-2 space-y-2">
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                   <span>
-                    {showing3D
-                      ? "Stylized 3D bust preview · GLB"
-                      : "5-state portrait · live depth tilt"}
+                    {loading3D
+                      ? "Loading stylized 3D bust..."
+                      : showing3D
+                        ? "Stylized 3D bust preview · GLB"
+                        : modelStatus === "error"
+                          ? "3D unavailable · showing 2D portrait"
+                          : "5-state portrait · live depth tilt"}
                   </span>
                   <span className="font-mono text-primary">
                     {showing3D ? "3D" : `${Math.round(scrollDepth * 100)}%`}
@@ -354,20 +436,15 @@ const AskSection = () => {
                     </CardDescription>
                   </div>
                   <div className="flex items-center gap-2">
-                    {mode === "demo" && (
+                    {mode !== "unknown" && (
                       <Badge
                         variant="outline"
-                        className="rounded-full border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary"
+                        className={cn(
+                          "rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+                          badgeTone
+                        )}
                       >
-                        Verified Demo
-                      </Badge>
-                    )}
-                    {mode === "live" && (
-                      <Badge
-                        variant="outline"
-                        className="rounded-full border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-400"
-                      >
-                        Live AI
+                        {MODE_BADGE_LABEL[mode]}
                       </Badge>
                     )}
                     {messages.length > 0 && (
@@ -387,7 +464,43 @@ const AskSection = () => {
               </CardHeader>
 
               <CardContent className="flex-1 flex flex-col p-0 min-h-[280px] sm:min-h-[360px]">
+                {mode === "unconfigured" && (
+                  <div
+                    role="status"
+                    className="mx-4 mt-4 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs text-foreground/90 flex flex-col gap-2"
+                  >
+                    <div className="flex items-start gap-2">
+                      <Info className="h-4 w-4 shrink-0 text-primary mt-0.5" aria-hidden="true" />
+                      <p className="leading-relaxed">
+                        Live AI is offline right now. Questions still return instant
+                        summaries from Gabriel’s verified CV profile — or jump directly
+                        to a section below.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pl-6">
+                      {PROFILE_SHORTCUTS.map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => openMemory(item.key)}
+                          className="rounded-full border border-border/80 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/60 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                      <Link
+                        href="/resume"
+                        className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-background/70 px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/60 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <FileText className="h-3 w-3" aria-hidden="true" />
+                        <span>Résumé</span>
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
                 <ScrollArea
+                  ref={scrollAreaRef}
                   className="flex-1 max-h-[360px] px-4 sm:px-5 py-4"
                   data-lenis-prevent
                 >
@@ -399,12 +512,7 @@ const AskSection = () => {
                         internships, shipped projects, or credentials.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {[
-                          "Where are you based and what are you researching at NFU?",
-                          "Walk me through your Petrokimia Gresik internship.",
-                          "What did you build at CV LetConnect Canada?",
-                          "Tell me about Visual Defect Detection and LLMForAutism.",
-                        ].map((prompt) => (
+                        {ASK_PROMPTS.map((prompt) => (
                           <button
                             key={prompt}
                             type="button"
@@ -417,7 +525,7 @@ const AskSection = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-3" aria-live="polite">
+                    <div className="space-y-3" aria-live="polite" aria-atomic="false">
                       {messages.map((m) => (
                         <div
                           key={m.id}
@@ -442,15 +550,41 @@ const AskSection = () => {
                             {m.streaming && (
                               <span className="ml-1 inline-block h-3.5 w-1.5 bg-primary align-middle motion-safe:animate-pulse" />
                             )}
+                            {m.source === "profile" && !m.streaming && (
+                              <span className="mt-1.5 block text-[11px] font-medium text-muted-foreground">
+                                Verified profile summary · Live AI offline
+                              </span>
+                            )}
                             {m.stopped && m.text && !m.text.startsWith("Response stopped.") && (
                               <span className="mt-1.5 block text-[11px] font-medium text-muted-foreground">
                                 Response stopped.
                               </span>
                             )}
+                            {m.isError && (
+                              <div className="mt-2.5 flex flex-wrap gap-2">
+                                {m.retryQuestion && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void ask(m.retryQuestion!)}
+                                    disabled={busy}
+                                    className="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/60 hover:text-primary disabled:opacity-50"
+                                  >
+                                    <RefreshCw className="h-3 w-3" aria-hidden="true" />
+                                    Retry
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => openMemory("profile")}
+                                  className="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[11px] font-medium text-foreground hover:border-primary/60 hover:text-primary"
+                                >
+                                  Browse profile
+                                </button>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
-                      <div ref={transcriptEndRef} />
                     </div>
                   )}
                 </ScrollArea>
@@ -485,7 +619,11 @@ const AskSection = () => {
                       }}
                       disabled={busy}
                       maxLength={1000}
-                      placeholder="Ask about NFU research, Petrokimia, LetConnect, or projects..."
+                      placeholder={
+                        mode === "unconfigured"
+                          ? "Ask about NFU, Petrokimia, LetConnect, awards, or contact..."
+                          : "Ask about NFU research, Petrokimia, LetConnect, or projects..."
+                      }
                       aria-label="Ask Gabriel's AI assistant"
                       className={cn(
                         "min-w-0 flex-1 rounded-full border border-border bg-background/80 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground",

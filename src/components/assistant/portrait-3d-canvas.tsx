@@ -44,12 +44,17 @@ export default function Portrait3DCanvas({
     let scene: import("three").Scene | null = null;
     let camera: import("three").PerspectiveCamera | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      if (!disposed) onStatusChange?.("error");
+    };
 
     const cleanup = () => {
       disposed = true;
       cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
+      renderer?.domElement.removeEventListener("webglcontextlost", onContextLost);
       if (scene) {
         scene.traverse((obj) => {
           const mesh = obj as import("three").Mesh;
@@ -122,6 +127,7 @@ export default function Portrait3DCanvas({
         renderer.domElement.style.height = "100%";
         renderer.domElement.style.display = "block";
         renderer.domElement.setAttribute("aria-hidden", "true");
+        renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
         container.appendChild(renderer.domElement);
 
         // Warm charcoal/amber studio three-point lighting matching the site palette.

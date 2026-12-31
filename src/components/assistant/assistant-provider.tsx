@@ -9,7 +9,12 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ChatClient, type ChatHistoryItem } from "@/lib/chat-client";
+import {
+  ChatClient,
+  ChatRequestError,
+  type ChatHistoryItem,
+} from "@/lib/chat-client";
+import { getDemoAnswer } from "@/lib/verified-qa";
 
 export type ExpressionState =
   | "idle"
@@ -23,9 +28,11 @@ export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   text: string;
+  source?: "live" | "demo" | "profile";
   streaming?: boolean;
   stopped?: boolean;
   isError?: boolean;
+  retryQuestion?: string;
 };
 
 export type MemoryKey = "profile" | "experience" | "work" | "recognition";
@@ -57,6 +64,12 @@ export const LABEL_BY_STATE: Record<ExpressionState, string> = {
   thinking: "Thinking",
   speaking: "Responding",
   error: "Reconnect",
+};
+
+export const MODE_BADGE_LABEL: Record<Exclude<ChatMode, "unknown">, string> = {
+  live: "Live AI",
+  demo: "Verified Demo",
+  unconfigured: "Profile Guide",
 };
 
 type AssistantContextValue = {
@@ -104,8 +117,11 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
   const historyRef = useRef<ChatHistoryItem[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const busyRef = useRef(false);
+  const modeRef = useRef<ChatMode>("unknown");
   const counterRef = useRef(0);
   const runIdRef = useRef(0);
+
+  modeRef.current = mode;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -114,7 +130,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Read live vs demo mode from `/api/health` when using same-origin API.
+  // Read live vs demo vs unconfigured mode from `/api/health` when using same-origin API.
   useEffect(() => {
     if (client.baseUrl) return;
     let active = true;
@@ -122,12 +138,16 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       .then((res) => (res.ok ? res.json() : null))
       .then((payload: { mode?: string } | null) => {
         if (!active || !payload?.mode) return;
-        if (payload.mode === "live" || payload.mode === "demo" || payload.mode === "unconfigured") {
+        if (
+          payload.mode === "live" ||
+          payload.mode === "demo" ||
+          payload.mode === "unconfigured"
+        ) {
           setMode(payload.mode);
         }
       })
       .catch(() => {
-        // Ignore network probe failures; chat calls surface explicit errors.
+        // Ignore network probe failures; chat calls surface explicit fallbacks.
       });
     return () => {
       active = false;
@@ -157,6 +177,33 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
     return `${prefix}-${counterRef.current}`;
   };
 
+  const replyFromVerifiedProfile = useCallback(
+    (assistantId: string, question: string) => {
+      const verifiedText = getDemoAnswer(question);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? {
+                ...m,
+                text: verifiedText,
+                source: "profile",
+                streaming: false,
+                isError: false,
+                retryQuestion: undefined,
+              }
+            : m
+        )
+      );
+      historyRef.current = [
+        ...historyRef.current,
+        { role: "user" as const, content: question },
+        { role: "assistant" as const, content: verifiedText },
+      ].slice(-8);
+      setExpression("idle");
+    },
+    []
+  );
+
   const ask = useCallback(
     async (rawQuestion: string) => {
       const question = rawQuestion.trim();
@@ -179,7 +226,22 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       const controller = new AbortController();
       abortRef.current = controller;
       let answer = "";
+      let answerSource: "live" | "demo" =
+        modeRef.current === "demo" ? "demo" : "live";
       let receivedToken = false;
+
+      // When live AI is confirmed unconfigured, respond immediately from the verified profile
+      // instead of sending a guaranteed 503 request.
+      if (modeRef.current === "unconfigured") {
+        window.setTimeout(() => {
+          if (runIdRef.current !== runId || controller.signal.aborted) return;
+          replyFromVerifiedProfile(assistantId, question);
+          if (abortRef.current === controller) abortRef.current = null;
+          busyRef.current = false;
+          setBusy(false);
+        }, 200);
+        return;
+      }
 
       const thinkingTimer = window.setTimeout(() => {
         if (runIdRef.current === runId && busyRef.current && !receivedToken) {
@@ -202,12 +264,16 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
             setExpression(payload.state === "thinking" ? "thinking" : "listening");
             if (payload.mode === "live" || payload.mode === "demo") {
               setMode(payload.mode);
+              answerSource = payload.mode;
             }
           }
 
           if (event.event === "done") {
             const payload = event.data as { mode?: string };
-            if (payload.mode === "demo") setMode("demo");
+            if (payload.mode === "demo") {
+              setMode("demo");
+              answerSource = "demo";
+            }
           }
 
           if (event.event === "delta") {
@@ -220,7 +286,9 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
               answer += text;
               setMessages((prev) =>
                 prev.map((m) =>
-                  m.id === assistantId ? { ...m, text: answer, streaming: true } : m
+                  m.id === assistantId
+                    ? { ...m, text: answer, source: answerSource, streaming: true }
+                    : m
                 )
               );
             }
@@ -240,7 +308,14 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
 
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === assistantId ? { ...m, text: answer.trim(), streaming: false } : m
+            m.id === assistantId
+              ? {
+                  ...m,
+                  text: answer.trim(),
+                  source: answerSource,
+                  streaming: false,
+                }
+              : m
           )
         );
         historyRef.current = [
@@ -255,6 +330,14 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
           controller.signal.aborted ||
           (err instanceof DOMException && err.name === "AbortError") ||
           (err instanceof Error && err.name === "AbortError");
+
+        // Graceful fallback if the API reports unconfigured (503) before health check settled.
+        if (!isAbort && err instanceof ChatRequestError && err.status === 503) {
+          setMode("unconfigured");
+          replyFromVerifiedProfile(assistantId, question);
+          return;
+        }
+
         const errMsg =
           err instanceof Error && err.message ? err.message : SAFE_FALLBACK;
         setMessages((prev) =>
@@ -266,9 +349,11 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
                     ? answer.trim() ||
                       "Response stopped. Ask me something else when you're ready."
                     : errMsg,
+                  source: isAbort && answer.trim() ? answerSource : undefined,
                   streaming: false,
                   stopped: isAbort,
                   isError: !isAbort,
+                  retryQuestion: !isAbort ? question : undefined,
                 }
               : m
           )
@@ -285,7 +370,7 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    [client]
+    [client, replyFromVerifiedProfile]
   );
 
   const stop = useCallback(() => {
@@ -368,6 +453,8 @@ export function AssistantProvider({ children }: { children: React.ReactNode }) {
       memoryOpen,
       askInView,
       heroInView,
+      setAskInView,
+      setHeroInView,
       scrollToAsk,
       openDrawer,
       closeDrawer,

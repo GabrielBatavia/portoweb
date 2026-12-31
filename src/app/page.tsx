@@ -16,7 +16,7 @@ function MainPage() {
   return (
     <SmoothScroll>
       <AnimatedBackground />
-      <main className={cn("bg-background/95 dark:bg-transparent canvas-overlay-mode")}>
+      <main id="main-content" className={cn("bg-background/95 dark:bg-transparent canvas-overlay-mode")}>
         <HeroSection />
         <AskSection />
         <ProjectsSection />

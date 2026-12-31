@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import React, { useEffect, useRef } from "react";
-import { Button } from "../ui/button";
+import { Button, buttonVariants } from "../ui/button";
 import { ArrowDownRight, FileText, MapPin } from "lucide-react";
 import { SiGithub, SiLinkedin } from "react-icons/si";
 import { config } from "@/data/config";
@@ -129,26 +129,28 @@ const HeroSection = () => {
             </Box>
 
             <Box animate={!isLoading} delay={0.65}>
-              <Link href="/#work">
-                <Button
-                  variant="outline"
-                  className="gap-2 rounded-full border-border bg-card/65 px-5 py-5 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
-                >
-                  <span>View selected work</span>
-                  <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
+              <Link
+                href="/#work"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "cursor-can-hover gap-2 rounded-full border-border bg-card/65 px-5 py-5 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+                )}
+              >
+                <span>View selected work</span>
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </Box>
 
             <Box animate={!isLoading} delay={0.72}>
-              <Link href="/resume">
-                <Button
-                  variant="outline"
-                  className="gap-2 rounded-full border-border bg-card/65 px-5 py-5 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
-                >
-                  <FileText className="h-4 w-4" aria-hidden="true" />
-                  <span>Résumé</span>
-                </Button>
+              <Link
+                href="/resume"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "cursor-can-hover gap-2 rounded-full border-border bg-card/65 px-5 py-5 text-sm font-semibold backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+                )}
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>Résumé</span>
               </Link>
             </Box>
 
@@ -158,28 +160,24 @@ const HeroSection = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub profile"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "icon" }),
+                  "cursor-can-hover rounded-full bg-card/65 backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+                )}
               >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-full bg-card/65 backdrop-blur-sm hover:border-primary/60 hover:text-primary"
-                >
-                  <SiGithub className="h-4 w-4" aria-hidden="true" />
-                </Button>
+                <SiGithub className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href={config.social.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn profile"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "icon" }),
+                  "cursor-can-hover rounded-full bg-card/65 backdrop-blur-sm hover:border-primary/60 hover:text-primary"
+                )}
               >
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-full bg-card/65 backdrop-blur-sm hover:border-primary/60 hover:text-primary"
-                >
-                  <SiLinkedin className="h-4 w-4" aria-hidden="true" />
-                </Button>
+                <SiLinkedin className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
           </div>

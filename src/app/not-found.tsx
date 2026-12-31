@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function NotFoundPage() {
   return (
-    <main className="flex min-h-[100svh] flex-col items-center justify-center px-6 pb-16 pt-32 text-center">
+    <main id="main-content" className="flex min-h-[100svh] flex-col items-center justify-center px-6 pb-16 pt-32 text-center">
       <p
         className="font-display text-7xl font-bold tracking-tight text-primary sm:text-8xl"
         aria-hidden="true"

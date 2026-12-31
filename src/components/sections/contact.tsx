@@ -9,7 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { config } from "@/data/config";
 import { SectionHeader } from "./section-header";
 import SectionWrapper from "../ui/section-wrapper";
@@ -98,11 +99,15 @@ const ContactSection = () => {
                     </>
                   )}
                 </Button>
-                <a href={`mailto:${config.email}`}>
-                  <Button size="sm" className="gap-1.5 rounded-full">
-                    <span>Email</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
+                <a
+                  href={`mailto:${config.email}`}
+                  className={cn(
+                    buttonVariants({ size: "sm" }),
+                    "cursor-can-hover gap-1.5 rounded-full"
+                  )}
+                >
+                  <span>Email</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>

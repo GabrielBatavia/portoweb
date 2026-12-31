@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Button } from "../ui/button";
+import { buttonVariants } from "../ui/button";
+import { cn } from "@/lib/utils";
 import { SiGithub, SiLinkedin } from "react-icons/si";
 import { Mail } from "lucide-react";
 import { config } from "@/data/config";
@@ -38,14 +39,12 @@ const SocialMediaButtons = () => {
           target={button.external ? "_blank" : undefined}
           rel={button.external ? "noopener noreferrer" : undefined}
           aria-label={button.name}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "icon" }),
+            "cursor-can-hover text-muted-foreground hover:text-primary"
+          )}
         >
-          <Button
-            variant={"ghost"}
-            size="icon"
-            className="text-muted-foreground hover:text-primary"
-          >
-            {button.icon}
-          </Button>
+          {button.icon}
         </Link>
       ))}
     </div>

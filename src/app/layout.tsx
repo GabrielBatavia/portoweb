@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Unbounded } from "next/font/google";
 import "./globals.css";
 import { config } from "@/data/config";
@@ -19,9 +19,16 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#161412" },
+    { media: "(prefers-color-scheme: light)", color: "#f9f7f2" },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(config.site),
-  alternates: { canonical: "./" },
+  alternates: { canonical: "/" },
   title: config.title,
   description: config.description.long,
   keywords: config.keywords,
@@ -30,6 +37,8 @@ export const metadata: Metadata = {
     title: config.title,
     description: config.description.short,
     url: config.site,
+    siteName: config.author,
+    locale: "en_US",
     images: [
       {
         url: config.ogImg,
@@ -57,7 +66,28 @@ const personJsonLd = {
   "@type": "Person",
   name: config.author,
   url: config.site,
+  jobTitle: "International Research Intern",
   description: config.tagline,
+  homeLocation: {
+    "@type": "Place",
+    name: config.location,
+  },
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "National Formosa University",
+  },
+  alumniOf: {
+    "@type": "CollegeOrUniversity",
+    name: "State Polytechnic of Malang",
+  },
+  knowsAbout: [
+    "Applied AI",
+    "Computer Vision",
+    "Industrial Anomaly Detection",
+    "Domain Shift",
+    "LLM Applications",
+    "Software Development",
+  ],
   sameAs: [config.social.github, config.social.linkedin],
 };
 
